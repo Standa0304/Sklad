@@ -1,179 +1,173 @@
 
 // src/services/ItemService.js
-import logger from "../patterns/LoggerSingleton.js";
-import selectedRepo from "../repositories/index.js";
-import { SearchContext } from "./SearchStrategy/SearchContext.js";
+// Business logika pro Items: CRUD, search (Strategy), move-or-adjust (Template-like),
+// validace změn pozice (musí být volná), korekce množství (nezáporná), logování přes controller.
+
+import ItemsRepository from "../repositories/ItemsRepository.js";
+import PositionsRepository from "../repositories/PositionsRepository.js";
+import CategoriesRepository from "../repositories/CategoriesRepository.js";
+
+function badRequest(msg) { const e = new Error(msg); e.status = 400; return e; }
+function notFound(msg = "Not found") { const e = new Error(msg); e.status = 404; return e; }
 
 class ItemService {
-  constructor(repo = selectedRepo) {
-    this.repo = repo; // jediný zdroj pravdy pro data (JSON/SQLite podle ENV)
+  async getAll() {
+    return await ItemsRepository.getAll();
   }
 
-  // ---- SERVER SEARCH: Strategy verze ----
+  async getById(id) {
+    if (!id) throw badRequest("Missing item id");
+    return await ItemsRepository.getById(id);
+  }
+
+  /**
+   * Server-side search (Strategy: switch podle 'mode')
+   * mode: "name" | "code" | "location"
+   */
   async search(mode, query) {
-    const all = await this.repo.getAll();
-    const ctx = new SearchContext(); // přepíná konkrétní strategii podle 'mode'
-    const result = ctx.run(mode, all, query);
-    await logger.log("Search executed", { mode, query, hits: result.length });
-    return result;
-  }
-
-  async getAllItems() {
-    const items = await this.repo.getAll();
-    await logger.log("Read all items", { count: items.length });
-    return items;
-  }
-
-  async getItemById(id) {
-    const item = await this.repo.getById(id);
-    await logger.log("Read item by id", { id, found: !!item });
-    return item;
-  }
-
-  async createItem(data) {
-    if (!data?.name || !data?.code) {
-      const msg = "Validace selhala: name a code jsou povinné";
-      await logger.warn(msg, { data });
-      const err = new Error(msg); err.status = 400; throw err;
+    const q = String(query ?? "").trim();
+    if (!q) throw badRequest("Parametr 'query' je povinný");
+    const m = (String(mode ?? "name").toLowerCase());
+    if (!["name", "code", "location"].includes(m)) {
+      throw badRequest("Parametr 'mode' musí být name|code|location");
     }
-    if (data.quantity != null && Number(data.quantity) < 0) {
-      const msg = "Validace selhala: quantity nesmí být záporné";
-      await logger.warn(msg, { data });
-      const err = new Error(msg); err.status = 400; throw err;
+    return await ItemsRepository.search(m, q);
+  }
+
+  /**
+   * Create (Receiving): očekává minimálně { name, quantity },
+   * volitelně { code, description, position_id, category_id }.
+   * Pokud je position_id uveden, musí být VOLNÁ → označíme obsazenou.
+   */
+  async create(payload = {}) {
+    const name = String(payload.name ?? "").trim();
+    const quantity = Number(payload.quantity ?? 0);
+    if (!name) throw badRequest("name je povinné");
+    if (!Number.isFinite(quantity) || quantity < 0) throw badRequest("quantity musí být nezáporné číslo");
+
+    // Pozice (volitelně): ověř volnou pozici
+    let position_id = payload.position_id ?? null;
+    if (position_id) {
+      const freePositions = await PositionsRepository.getAll({ onlyFree: true });
+      const isFree = freePositions.some(p => p.id === position_id);
+      if (!isFree) throw badRequest("Zadaná pozice není volná");
     }
 
-    const now = new Date().toISOString();
-    const created = await this.repo.create({
-      ...data,
-      reserved: data.reserved ?? 0,
-      createdAt: now,
-      updatedAt: now,
+    // Kategorie (volitelně): není nutné ověřovat existenci; pokud chceš, můžeš:
+    let category_id = payload.category_id ?? null;
+    if (category_id) {
+      const cats = await CategoriesRepository.getAll();
+      const exists = cats.some(c => c.id === category_id);
+      if (!exists) throw badRequest("Zadaná kategorie neexistuje");
+    }
+
+    const created = await ItemsRepository.create({
+      code: payload.code ?? null,
+      name,
+      description: payload.description ?? null,
+      quantity,
+      reserved: Number(payload.reserved ?? 0),
+      position_id,
+      category_id
     });
 
-    await logger.log("Item created", {
-      id: created.id, code: created.code, name: created.name,
-      quantity: created.quantity, location: created.location
-    });
+    // označ pozici jako obsazenou (pokud byla zadána)
+    if (position_id) {
+      await PositionsRepository.setOccupied(position_id, true);
+    }
+
     return created;
   }
 
-  async updateItem(id, data) {
-    const before = await this.repo.getById(id);
-    if (!before) {
-      const msg = "Item not found for update";
-      await logger.warn(msg, { id });
-      return null;
-    }
-    if (data.quantity != null && Number(data.quantity) < 0) {
-      const msg = "Validace selhala: quantity nesmí být záporné";
-      await logger.warn(msg, { id, data });
-      const err = new Error(msg); err.status = 400; throw err;
+  /**
+   * Update libovolných polí (admin-only typicky).
+   * Pozor na přímou změnu pozice: pokud měníš position_id, ověř volnou, přepni obsazenost staré/nové.
+   */
+  async update(id, patch = {}) {
+    const item = await this.getById(id);
+    if (!item) throw notFound();
+
+    // pokud chceš měnit pozici přes update: zkontroluj
+    if (patch.position_id != null && patch.position_id !== item.position_id) {
+      const freePositions = await PositionsRepository.getAll({ onlyFree: true });
+      const isFree = freePositions.some(p => p.id === patch.position_id);
+      if (!isFree) throw badRequest("Nová pozice není volná");
+
+      // uvolni starou, obsad novou
+      if (item.position_id) await PositionsRepository.setOccupied(item.position_id, false);
+      await PositionsRepository.setOccupied(patch.position_id, true);
     }
 
-    const payload = { ...data, updatedAt: new Date().toISOString() };
-    const updated = await this.repo.update(id, payload);
-    await logger.log("Item updated", { id, changes: Object.keys(data) });
+    // množství musí být nezáporné
+    if (patch.quantity != null) {
+      const n = Number(patch.quantity);
+      if (!Number.isFinite(n) || n < 0) throw badRequest("quantity musí být nezáporné číslo");
+    }
+
+    const updated = await ItemsRepository.update(id, patch);
     return updated;
   }
 
-  async deleteItem(id) {
-    const ok = await this.repo.delete(id);
-    await logger.log("Item deleted", { id, success: ok });
-    return ok;
-  }
+  async delete(id) {
+    const item = await this.getById(id);
+    if (!item) throw notFound();
 
-  // ---- Use-casy ----
-  _badRequest(msg, ctx) { const e = new Error(msg); e.status = 400; logger.warn(msg, ctx); throw e; }
-  _notFound(msg = "Not found", ctx) { const e = new Error(msg); e.status = 404; logger.warn(msg, ctx); throw e; }
-  _conflict(msg, ctx) { const e = new Error(msg); e.status = 409; logger.warn(msg, ctx); throw e; }
-
-  async reserve(id, amount) {
-    if (!Number.isFinite(amount) || amount <= 0)
-      this._badRequest("amount musí být kladné číslo", { id, amount });
-
-    const item = await this.repo.getById(id);
-    if (!item) this._notFound("Item not found for reserve", { id });
-
-    const available = (item.quantity ?? 0) - (item.reserved ?? 0);
-    if (amount > available)
-      this._conflict("Nedostatek dostupného množství pro rezervaci", { id, amount, available });
-
-    item.reserved = (item.reserved ?? 0) + amount;
-    item.updatedAt = new Date().toISOString();
-    await this.repo.update(id, item);
-
-    await logger.log("Reserved", {
-      id, amount, reserved: item.reserved,
-      availableAfter: (item.quantity ?? 0) - (item.reserved ?? 0)
-    });
-    return item;
-  }
-
-  async commit(id, amount) {
-    if (!Number.isFinite(amount) || amount <= 0)
-      this._badRequest("amount musí být kladné číslo", { id, amount });
-
-    const item = await this.repo.getById(id);
-    if (!item) this._notFound("Item not found for commit", { id });
-
-    if ((item.reserved ?? 0) < amount)
-      this._conflict("Nelze vydat více, než je rezervováno", { id, amount, reserved: item.reserved });
-
-    if ((item.quantity ?? 0) < amount)
-      this._conflict("Nelze vydat více, než je na skladě", { id, amount, quantity: item.quantity });
-
-    item.reserved -= amount;
-    item.quantity -= amount;
-    item.updatedAt = new Date().toISOString();
-
-    await this.repo.update(id, item);
-    await logger.log("Committed (issue)", {
-      id, amount, quantity: item.quantity, reserved: item.reserved
-    });
-    return item;
-  }
-
-  async release(id, amount) {
-    if (!Number.isFinite(amount) || amount <= 0)
-      this._badRequest("amount musí být kladné číslo", { id, amount });
-
-    const item = await this.repo.getById(id);
-    if (!item) this._notFound("Item not found for release", { id });
-
-    if ((item.reserved ?? 0) < amount)
-      this._conflict("Nelze uvolnit více, než je rezervováno", { id, amount, reserved: item.reserved });
-
-    item.reserved -= amount;
-    item.updatedAt = new Date().toISOString();
-
-    await this.repo.update(id, item);
-    await logger.log("Released reservation", { id, amount, reserved: item.reserved });
-    return item;
-  }
-
-  async moveOrAdjust(id, { newLocation, deltaQuantity }) {
-    const item = await this.repo.getById(id);
-    if (!item) this._notFound("Item not found for move/adjust", { id });
-
-    const changed = [];
-
-    if (typeof newLocation === "string" && newLocation.trim()) {
-      item.location = newLocation.trim();
-      changed.push("location");
+    // při smazání uvolnit pozici
+    if (item.position_id) {
+      await PositionsRepository.setOccupied(item.position_id, false);
     }
-    if (deltaQuantity != null) {
-      const nextQty = (item.quantity ?? 0) + Number(deltaQuantity);
-      if (nextQty < 0)
-        this._badRequest("Výsledné množství nesmí být záporné", { id, deltaQuantity, current: item.quantity });
-      item.quantity = nextQty;
-      changed.push("quantity");
+    return await ItemsRepository.delete(id);
+  }
+
+  /**
+   * Přesun / korekce (Template-like use-case)
+   * očekává { newLocation?, deltaQuantity? }
+   * POZOR: newLocation u tebe historicky znamenal STRING (např. "A-01-03"),
+   * tady budeme chápat jako ID pozice (position_id).
+   */
+  async moveOrAdjust(id, { newLocation, deltaQuantity } = {}) {
+    const item = await this.getById(id);
+    if (!item) throw notFound();
+
+    const wantsLocation = typeof newLocation === "string" && newLocation.trim().length > 0;
+    const wantsQuantity = deltaQuantity !== undefined;
+
+    let patch = {};
+
+    // změna pozice
+    if (wantsLocation) {
+      const newPositionId = newLocation; // chápeme jako position_id
+      if (newPositionId === item.position_id) {
+        // beze změny
+      } else {
+        const freePositions = await PositionsRepository.getAll({ onlyFree: true });
+        const isFree = freePositions.some(p => p.id === newPositionId);
+        if (!isFree) throw badRequest("Nová pozice není volná");
+
+        // uvolni starou, obsad novou
+        if (item.position_id) await PositionsRepository.setOccupied(item.position_id, false);
+        await PositionsRepository.setOccupied(newPositionId, true);
+
+        patch.position_id = newPositionId;
+      }
     }
 
-    item.updatedAt = new Date().toISOString();
-    await this.repo.update(id, item);
+    // korekce množství (delta může být + / -)
+    if (wantsQuantity) {
+      const d = Number(deltaQuantity);
+      if (!Number.isFinite(d)) throw badRequest("deltaQuantity musí být číslo");
 
-    await logger.log("Moved/Adjusted", { id, changed, location: item.location, quantity: item.quantity });
-    return item;
+      const newQty = Number(item.quantity ?? 0) + d;
+      if (newQty < 0) throw badRequest("Výsledné množství nesmí být záporné");
+      patch.quantity = newQty;
+    }
+
+    if (Object.keys(patch).length === 0) {
+      // nic se nemění → vrať stávající
+      return item;
+    }
+
+    return await ItemsRepository.update(id, patch);
   }
 }
 

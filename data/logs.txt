@@ -1,33 +1,57 @@
-{"time":"2025-12-07T12:04:07.537Z","level":"INFO","message":"Read all items","count":1}
-{"time":"2025-12-07T12:04:07.538Z","level":"INFO","message":"api:list-items","count":1}
-{"time":"2025-12-07T12:04:20.972Z","level":"INFO","message":"api:login","username":"admin","role":"admin"}
-{"time":"2025-12-07T12:04:47.323Z","level":"INFO","message":"api:login","username":"skladnik","role":"clerk"}
-{"time":"2025-12-07T12:04:59.158Z","level":"INFO","message":"api:login","username":"zakaznik","role":"customer"}
-{"time":"2025-12-07T12:07:43.530Z","level":"INFO","message":"Read all items","count":1}
-{"time":"2025-12-07T12:07:43.531Z","level":"INFO","message":"api:list-items","count":1}
-{"time":"2025-12-07T12:07:49.190Z","level":"INFO","message":"Read all items","count":1}
-{"time":"2025-12-07T12:07:49.191Z","level":"INFO","message":"api:list-items","count":1}
-{"time":"2025-12-07T12:08:10.335Z","level":"INFO","message":"Search executed","mode":"name","query":"test","hits":0}
-{"time":"2025-12-07T12:08:10.336Z","level":"INFO","message":"api:search","mode":"name","query":"test","hits":0}
-{"time":"2025-12-07T12:08:23.076Z","level":"INFO","message":"Search executed","mode":"name","query":"test","hits":0}
-{"time":"2025-12-07T12:08:23.076Z","level":"INFO","message":"api:search","mode":"name","query":"test","hits":0}
-{"time":"2025-12-07T12:08:26.490Z","level":"INFO","message":"Read all items","count":1}
-{"time":"2025-12-07T12:08:26.491Z","level":"INFO","message":"api:list-items","count":1}
-{"time":"2025-12-07T12:08:33.133Z","level":"INFO","message":"Search executed","mode":"name","query":"test","hits":0}
-{"time":"2025-12-07T12:08:33.134Z","level":"INFO","message":"api:search","mode":"name","query":"test","hits":0}
-{"time":"2025-12-07T12:08:38.485Z","level":"INFO","message":"Read all items","count":1}
-{"time":"2025-12-07T12:08:38.486Z","level":"INFO","message":"api:list-items","count":1}
-{"time":"2025-12-07T12:08:41.548Z","level":"INFO","message":"Search executed","mode":"name","query":"tt","hits":1}
-{"time":"2025-12-07T12:08:41.549Z","level":"INFO","message":"api:search","mode":"name","query":"tt","hits":1}
-{"time":"2025-12-07T12:08:58.958Z","level":"INFO","message":"api:login","username":"admin","role":"admin"}
-{"time":"2025-12-07T12:09:01.778Z","level":"INFO","message":"Read all items","count":1}
-{"time":"2025-12-07T12:09:01.779Z","level":"INFO","message":"api:list-items","count":1}
-{"time":"2025-12-07T12:09:06.365Z","level":"INFO","message":"Read item by id","id":"1765106146593","found":true}
-{"time":"2025-12-07T12:09:09.275Z","level":"INFO","message":"Read all items","count":1}
-{"time":"2025-12-07T12:09:09.276Z","level":"INFO","message":"api:list-items","count":1}
-{"time":"2025-12-07T12:09:09.605Z","level":"INFO","message":"Read all items","count":1}
-{"time":"2025-12-07T12:09:09.606Z","level":"INFO","message":"api:list-items","count":1}
-{"time":"2025-12-07T12:09:13.111Z","level":"INFO","message":"Search executed","mode":"name","query":"tt","hits":1}
-{"time":"2025-12-07T12:09:13.112Z","level":"INFO","message":"api:search","mode":"name","query":"tt","hits":1}
-{"time":"2025-12-07T12:09:13.871Z","level":"INFO","message":"Read all items","count":1}
-{"time":"2025-12-07T12:09:13.872Z","level":"INFO","message":"api:list-items","count":1}
+{"time":"2025-12-08T01:46:47.820Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:46:47.828Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:46:47.832Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:46:55.312Z","level":"INFO","message":"api:login","username":"admin","role":"admin"}
+{"time":"2025-12-08T01:46:56.507Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:46:59.547Z","level":"INFO","message":"reserve:create","item_id":"ITEM-001","quantity":1,"user_id":"USER-ADMIN"}
+{"time":"2025-12-08T01:46:59.551Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:47:10.036Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:47:15.665Z","level":"INFO","message":"api:move-or-adjust","id":"ITEM-001","newLocation":"POS-A-01-02"}
+{"time":"2025-12-08T01:47:15.669Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:47:22.429Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:47:23.937Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:47:27.912Z","level":"INFO","message":"api:move-or-adjust","id":"ITEM-001","newLocation":"POS-A-01-03"}
+{"time":"2025-12-08T01:47:27.917Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:47:29.081Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:47:29.089Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:47:29.093Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:47:30.097Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:47:32.572Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:47:35.606Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:48:03.160Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:48:14.597Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:48:19.245Z","level":"INFO","message":"api:move-or-adjust","id":"ITEM-004","newLocation":"POS-A-01-01"}
+{"time":"2025-12-08T01:48:19.250Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:48:55.565Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:48:58.075Z","level":"INFO","message":"reserve:create","item_id":"ITEM-001","quantity":1,"user_id":"USER-ADMIN"}
+{"time":"2025-12-08T01:48:58.079Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:49:01.231Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:49:01.235Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:49:01.239Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:49:02.378Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:50:34.056Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:50:35.658Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:50:36.072Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:50:49.710Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:50:50.811Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:51:12.800Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:51:33.280Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:51:35.492Z","level":"INFO","message":"reserve:commit","reservation_id":"1765158419541","user_id":"USER-ADMIN"}
+{"time":"2025-12-08T01:51:35.495Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:51:38.834Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:51:43.373Z","level":"INFO","message":"reserve:commit","reservation_id":"1765158538047","user_id":"USER-ADMIN"}
+{"time":"2025-12-08T01:51:43.376Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:51:44.779Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:51:44.786Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:51:44.789Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:51:46.068Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:51:55.507Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:51:55.512Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:51:55.515Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:51:57.145Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:54:07.343Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:54:10.943Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:54:12.312Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:54:13.718Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:54:14.288Z","level":"INFO","message":"api:list-items","count":5}
+{"time":"2025-12-08T01:54:15.802Z","level":"INFO","message":"api:list-items","count":5}

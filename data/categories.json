@@ -1,0 +1,8 @@
+
+[
+  { "id": "CAT-EL",   "name": "Elektronika", "description": "Audio, video a příslušenství" },
+  { "id": "CAT-TOOL", "name": "Nářadí",      "description": "Ruční a elektrické nářadí" },
+  { "id": "CAT-HOME", "name": "Domácnost",   "description": "Vybavení a pomůcky do domácnosti" },
+  { "id": "CAT-OFF",  "name": "Kancelář",    "description": "Spotřební materiál a vybavení" },
+  { "id": "CAT-SP",   "name": "Sport",       "description": "Sportovní vybavení a doplňky" }
+]

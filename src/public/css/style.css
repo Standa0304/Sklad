@@ -1,68 +1,148 @@
-
+/* Základní styl nové UI */
 :root {
-  --bg: #0f172a;          /* sidebar dark navy */
-  --bg-2: #111827;        /* topbar dark */
+  --bg: #0f172a; /* sidebar */
+  --bg2: #111827; /* topbar */
   --panel: #ffffff;
   --text: #0b0b0b;
   --muted: #6b7280;
   --primary: #2563eb;
   --danger: #dc2626;
-  --accent: #22c55e;
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; height: 100%; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; background: #f3f4f6; color: var(--text); }
+html, body { margin:0; padding:0; height:100%; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; background:#f3f4f6; color:var(--text); }
+.topbar { display:grid; grid-template-columns: 160px 1fr auto; gap:12px; align-items:center; background:var(--bg2); color:#fff; padding:12px 16px; }
+.topbar .brand { font-weight:700; letter-spacing:.5px; }
+.topbar .searchbar { display:flex; gap:8px; }
+.topbar .searchbar input { width:100%; padding:8px; border-radius:6px; border:1px solid #374151; background:#0b1220; color:#e5e7eb; }
+.topbar .searchbar button { padding:8px 12px; border-radius:6px; border:1px solid #475569; background:#1f2937; color:#e5e7eb; cursor:pointer; }
+.topbar .user { display:flex; gap:8px; align-items:center; }
+.topbar .primary { background:var(--primary); color:#fff; border:none; }
+.topbar .danger { background:var(--danger); color:#fff; border:none; }
+.layout { display:grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 56px); }
+.sidebar { background:var(--bg); color:#fff; padding:16px; }
+.sidebar nav { display:grid; gap:8px; }
+.sidebar .nav-link { width:100%; text-align:left; padding:10px 12px; border-radius:6px; border:1px solid #1f2937; background:#0b1220; color:#e5e7eb; cursor:pointer; }
+.sidebar .nav-link.active, .sidebar .nav-link:hover { border-color: var(--primary); background:#111827; }
+.content { padding:16px; }
+.view { display:none; }
+.view.active { display:block; }
+.cards { display:grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap:12px; margin-bottom:16px; }
+.card { background:var(--panel); border-radius:10px; padding:16px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+.card-title { font-size:14px; color:var(--muted); }
+.card-value { font-size:32px; font-weight:700; color:var(--primary); }
+.panel { background:var(--panel); border-radius:10px; padding:16px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); margin-bottom:16px; }
+.panel-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.panel-header h2 { margin:0; font-size:18px; }
+.panel-actions { display:flex; gap:8px; align-items:center; }
+.grid { width:100%; border-collapse:collapse; }
+.grid th, .grid td { border-bottom:1px solid #e5e7eb; padding:10px 8px; text-align:left; }
+.grid thead th { font-size:12px; color:var(--muted); text-transform:uppercase; }
+.grid tbody tr:hover { background:#f9fafb; }
+.badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; background:#eef2ff; color:#3730a3; }
+button.primary { background:var(--primary); color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; }
+button.danger { background:var(--danger); color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; }
+button.secondary { background:#e5e7eb; color:#111827; border:1px solid #d1d5db; padding:8px 12px; border-radius:6px; cursor:pointer; }
+.form-grid { display:grid; grid-template-columns: 160px 1fr; gap:8px 12px; align-items:center; }
+.form-actions { grid-column: 1 / -1; display:flex; gap:8px; margin-top:8px; }
+.row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.out { background:#f9fafb; border:1px solid #e5e7eb; padding:8px; border-radius:6px; }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+dialog { border:none; border-radius:12px; padding:16px; width:420px; }
 
-.topbar {
-  display: grid; grid-template-columns: 180px 1fr auto; gap: 12px;
-  align-items: center; background: var(--bg-2); color: #fff; padding: 12px 16px;
+/* ===== Tlačítkové varianty pro akce (detail, edit, výdej, zrušit) ===== */
+
+/* Modré tlačítko (Detail) – plná barva, podobně jako 'danger' */
+button.blue {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
 }
-.topbar .brand { font-weight: 700; letter-spacing: .5px; }
-.topbar .searchbar { display: flex; gap: 8px; }
-.topbar .searchbar input { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #374151; background: #0b1220; color: #e5e7eb; }
-.topbar .searchbar button { padding: 8px 12px; border-radius: 6px; border: 1px solid #475569; background: #1f2937; color: #e5e7eb; cursor: pointer; }
-.topbar .user { display: flex; gap: 8px; align-items: center; }
-.topbar .danger { background: var(--danger); color: #fff; border: none; padding: 8px 12px; border-radius: 6px; }
+button.blue:hover { filter: brightness(1.06); }
 
-.layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 56px); }
-
-.sidebar { background: var(--bg); color: #fff; padding: 16px; }
-.sidebar nav { display: grid; gap: 8px; }
-.sidebar .nav-link {
-  width: 100%; text-align: left; padding: 10px 12px; border-radius: 6px; border: 1px solid #1f2937;
-  background: #0b1220; color: #e5e7eb; cursor: pointer;
+/* Zelené tlačítko (Edit qty, Edit name, Výdej) – plná barva */
+button.green {
+  /* zelená v moderním tónu; nezavádíme novou CSS proměnnou, ať zbytečně neměníme root */
+  background: #16a34a; /* Tailwind 'green-600' stylová inspirace */
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
 }
-.sidebar .nav-link.active, .sidebar .nav-link:hover { border-color: var(--primary); background: #111827; }
+button.green:hover { filter: brightness(1.06); }
 
-.content { padding: 16px; }
+/* Červené tlačítko (Delete/Zrušit) – už máš 'button.danger'; jen sjednocení hoveru */
+button.danger:hover { filter: brightness(1.06); }
 
-.view { display: none; }
-.view.active { display: block; }
+/* Volitelné: drobná konsolidace vzhledu všech variant, ať jsou konzistentní výšky/mezery */
+button.blue, button.green, button.danger, button.primary, button.secondary {
+  line-height: 1.25;
+}
 
-.cards { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.card { background: var(--panel); border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
-.card-title { font-size: 14px; color: var(--muted); }
-.card-value { font-size: 32px; font-weight: 700; color: var(--primary); }
 
-.panel { background: var(--panel); border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); margin-bottom: 16px; }
-.panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.panel-header h2 { margin: 0; font-size: 18px; }
-.panel-actions { display: flex; gap: 8px; align-items: center; }
+/* Základ pro všechna tlačítka */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: none;
+  font: 600 14px/1.25 system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  cursor: pointer;
+  transition: filter .15s ease, transform .02s ease;
+}
+.btn:active { transform: translateY(1px); }
 
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: none;
+  font: 600 14px/1.25 system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  cursor: pointer;
+  transition: filter .15s ease, transform .02s ease;
+}
+.btn:active { transform: translateY(1px); }
+
+/* Mapování na třídy používané v app.js */
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-secondary { background: #e5e7eb; color: #111827; border: 1px solid #d1d5db; }
+.btn-blue { background: var(--primary); color: #fff; }
+.btn-green { background: #16a34a; color: #fff; }         /* moderní zelená */
+.btn-danger { background: var(--danger); color: #fff; }
+
+/* Hover efekt konzistentně */
+.btn-primary:hover,
+.btn-blue:hover,
+.btn-green:hover,
+.btn-danger:hover { filter: brightness(1.06); }
+.btn-secondary:hover { filter: brightness(0.98); }
+
+/* --- SPECIFIKACE: Delete má být velké červené --- */
+/* Použijeme přídavnou třídu 'btn-delete' pro tlačítka Delete */
+.btn.btn-danger.btn-delete {
+  padding: 10px 16px;      /* větší */
+  font-size: 15px;         /* robustnější text */
+  letter-spacing: .2px;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25); /* lehké zvýraznění */
+}
+.btn.btn-danger.btn-delete:hover { filter: brightness(1.08); }
+
+/* Tabulky, panely, layout – ponechávám, jen drobná konsolidace */
 .grid { width: 100%; border-collapse: collapse; }
 .grid th, .grid td { border-bottom: 1px solid #e5e7eb; padding: 10px 8px; text-align: left; }
 .grid thead th { font-size: 12px; color: var(--muted); text-transform: uppercase; }
 .grid tbody tr:hover { background: #f9fafb; }
-.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #eef2ff; color: #3730a3; }
 
-button.primary { background: var(--primary); color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
-button.secondary { background: #e5e7eb; color: #111827; border: 1px solid #d1d5db; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
-button.danger { background: var(--danger); color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
-
-.form-grid { display: grid; grid-template-columns: 160px 1fr; gap: 8px 12px; align-items: center; }
-.form-actions { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 8px; }
-
-.out { background: #f9fafb; border: 1px solid #e5e7eb; padding: 8px; border-radius: 6px; }
-
-dialog::backdrop { background: rgba(0,0,0,0.35); }
-dialog { border: none; border-radius: 12px; padding: 16px; width: 420px; }
+/* Pokud používáš .actions v buňkách tabulek, srovná tlačítka vedle sebe */
+td.actions { display: flex; gap: 8px; flex-wrap: wrap; }

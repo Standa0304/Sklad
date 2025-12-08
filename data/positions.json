@@ -1,0 +1,9 @@
+
+[
+  { "id": "POS-A-01-01", "section": "A", "rack": "01", "shelf": "01", "occupied": 0 },
+  { "id": "POS-A-01-02", "section": "A", "rack": "01", "shelf": "02", "occupied": 0 },
+  { "id": "POS-A-01-03", "section": "A", "rack": "01", "shelf": "03", "occupied": 1 },
+  { "id": "POS-A-02-01", "section": "A", "rack": "02", "shelf": "01", "occupied": 0 },
+  { "id": "POS-B-01-01", "section": "B", "rack": "01", "shelf": "01", "occupied": 0 },
+  { "id": "POS-B-01-02", "section": "B", "rack": "01", "shelf": "02", "occupied": 0 }
+]

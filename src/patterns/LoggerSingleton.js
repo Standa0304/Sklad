@@ -1,55 +1,26 @@
 
 // src/patterns/LoggerSingleton.js
-import fs from "fs/promises";
-import path from "path";
-import { fileURLToPath } from "url";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname  = path.dirname(__filename);
-
-// logs.txt bude v /data/logs.txt relativně ke kořeni projektu
-const LOG_FILE = path.resolve(__dirname, "../../data/logs.txt");
+import { adapter } from "../repositories/RepositoryAdapter.js";
 
 class LoggerSingleton {
-  static instance;
-
-  static getInstance() {
-    if (!LoggerSingleton.instance) {
-      LoggerSingleton.instance = new LoggerSingleton();
-    }
-    return LoggerSingleton.instance;
-  }
-
-  async log(message, context = {}) {
-    const time = new Date().toISOString();
-    const line = JSON.stringify({ time, level: "INFO", message, ...context }) + "\n";
+  async log(action, payload = {}) {
+    // payload může obsahovat: description, user_id, item_code...
     try {
-      await fs.appendFile(LOG_FILE, line, "utf8");
-    } catch (err) {
-      // fallback: neházej chybu do aplikace; logování nesmí zbourat request
-      console.error("Logger failed:", err);
+      await adapter.logs.write({
+        action,
+        description: payload.description ?? null,
+        user_id: payload.user_id ?? null,
+        item_code: payload.item_code ?? null,
+      });
+    } catch (e) {
+      // Fallback: pokud by selhala DB, alespoň vypsat do konzole
+      console.error("Logger DB write failed:", e);
     }
   }
 
-  async warn(message, context = {}) {
-    const time = new Date().toISOString();
-    const line = JSON.stringify({ time, level: "WARN", message, ...context }) + "\n";
-    try {
-      await fs.appendFile(LOG_FILE, line, "utf8");
-    } catch (err) {
-      console.error("Logger failed:", err);
-    }
-  }
-
-  async error(message, context = {}) {
-    const time = new Date().toISOString();
-    const line = JSON.stringify({ time, level: "ERROR", message, ...context }) + "\n";
-    try {
-      await fs.appendFile(LOG_FILE, line, "utf8");
-    } catch (err) {
-      console.error("Logger failed:", err);
-    }
+  async list({ limit = 100 } = {}) {
+    return adapter.logs.list({ limit });
   }
 }
 
-export default LoggerSingleton.getInstance();
+export default new LoggerSingleton();

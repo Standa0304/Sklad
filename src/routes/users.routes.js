@@ -1,24 +1,14 @@
 
 import { Router } from "express";
-import authService from "../services/UserService.js";
-import { requireAuth } from "../middlewares/auth.js";
-import logger from "../patterns/LoggerSingleton.js";
+import { requireAuth, requirePerm } from "../middlewares/auth.js";
+import { login, me, adminCreate } from "../controllers/users.controller.js";
 
 const router = Router();
 
-// POST /api/users/login
-router.post("/login", async (req, res, next) => {
-  try {
-    const { username, password } = req.body || {};
-    const data = await authService.login(username, password);
-    await logger.log("api:login", { username, role: data.user.role });
-    res.json(data); // { token, user, perms }
-  } catch (e) { next(e); }
-});
+router.post("/login", login);
+router.get("/me", requireAuth, me);
 
-// GET /api/users/me
-router.get("/me", requireAuth, async (req, res) => {
-  res.json({ user: req.user });
-});
+// volitelné – admin-only vytvoření uživatele
+router.post("/create", requireAuth, requirePerm("deleteItem"), adminCreate);
 
 export default router;

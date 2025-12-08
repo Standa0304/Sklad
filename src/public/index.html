@@ -1,25 +1,25 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="cs">
 <head>
-  <meta charset="utf-8" />
-  <title>Warehouse – SKLAD #1</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-   <link rel="stylesheet" href="/css/style.css">
+  <meta charset="UTF-8" />
+  <title>SKLAD</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-
-  <!-- HEADER -->
+  <!-- TOPBAR -->
   <header class="topbar">
-    <div class="brand">SKLAD #1</div>
+    <div class="brand">SKLAD</div>
     <div class="searchbar">
-      <input id="global-search" type="text" placeholder="Search....." />
-      <button id="btn-global-search">Hledat</button>
+      <input id="global-search" type="text" placeholder="Hledat podle názvu…" />
+      <button id="btn-global-search" class="btn">Hledat</button>
+      <button id="btn-refresh" class="btn">Obnovit</button>
     </div>
     <div class="user">
       <span id="user-info">Nepřihlášen</span>
-      <button id="btn-login-open">Login</button>
-      <button id="btn-logout" class="danger">Log out</button>
+      <button id="btn-login-open" class="primary">Login</button>
+      <button id="btn-logout" class="danger">Logout</button>
     </div>
   </header>
 
@@ -29,53 +29,48 @@
     <aside class="sidebar">
       <nav>
         <button class="nav-link active" data-view="dashboard">Dashboard</button>
-        <button class="nav-link" data-view="receiving" id="nav-receiving">Receiving</button>
-        <button class="nav-link" data-view="shipping" id="nav-shipping">Shipping</button>
-        <button class="nav-link" data-view="transfers" id="nav-transfers">Transfers</button>
-        <button class="nav-link" data-view="reports" id="nav-reports">Reports</button>
-        <button class="nav-link" data-view="reservation" id="nav-reservation">Reservation</button>
-        <button class="nav-link" data-view="admin-users" id="nav-admin-users">Users (admin)</button>
+        <button class="nav-link" data-view="items" id="nav-items">Položky</button>
+        <button class="nav-link" data-view="receiving" id="nav-receiving">Příjem zboží</button>
+        <button class="nav-link" data-view="reservation" id="nav-reservation">Rezervace</button>
+        <button class="nav-link" data-view="transfers" id="nav-transfers">Přesun / Korekce</button>
+        <button class="nav-link" data-view="logs" id="nav-logs">Logy (admin)</button>
       </nav>
     </aside>
 
-    <!-- MAIN -->
+    <!-- CONTENT -->
     <main class="content">
-
       <!-- DASHBOARD -->
       <section id="view-dashboard" class="view active">
         <h1>Dashboard</h1>
-
         <div class="cards">
           <div class="card">
-            <div class="card-title">Total Inventory</div>
+            <div class="card-title">Celkové množství</div>
             <div class="card-value" id="metric-total-inventory">0</div>
           </div>
           <div class="card">
-            <div class="card-title">Total Products</div>
+            <div class="card-title">Počet produktů</div>
             <div class="card-value" id="metric-total-products">0</div>
           </div>
         </div>
 
         <div class="panel">
           <div class="panel-header">
-            <h2>Product In Stock</h2>
+            <h2>Položky na skladě</h2>
             <div class="panel-actions">
-              <select id="search-mode">
+              <select id="search-mode" class="btn">
                 <option value="name">název</option>
                 <option value="code">kód</option>
                 <option value="location">pozice</option>
               </select>
-              <input id="search-server-query" placeholder="Server search: dotaz..." />
-              <button id="btn-search-server">Server search</button>
-              <button id="btn-reset-server">Zpět na plný seznam</button>
-              <button id="btn-refresh">Obnovit</button>
+              <input id="search-server-query" placeholder="Server search…" />
+              <button id="btn-search-server" class="btn">Server search</button>
+              <button id="btn-reset-server" class="btn">Zpět na plný seznam</button>
             </div>
           </div>
-
           <table class="grid" id="items-table">
             <thead>
               <tr>
-                <th>ID</th><th>Kód</th><th>Název</th><th>Množství</th><th>Rezervováno</th><th>Pozice</th><th>Akce</th>
+                <th>ID</th><th>Kód</th><th>Název</th><th>Množství</th><th>Rezervováno</th><th>Pozice</th><th>Kategorie</th><th>Akce</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -83,19 +78,37 @@
         </div>
       </section>
 
-      <!-- RECEIVING (New Product) -->
-      <section id="view-receiving" class="view">
-        <h1>Receiving</h1>
+      <!-- ITEMS (detailní práce) -->
+      <section id="view-items" class="view">
+        <h1>Položky</h1>
         <div class="panel">
-          <div class="panel-header"><h2>New Product</h2></div>
+          <div class="panel-header"><h2>Správa položek</h2></div>
+          <table class="grid" id="items-table-2">
+            <thead>
+              <tr>
+                <th>ID</th><th>Kód</th><th>Název</th><th>Qty</th><th>Res</th><th>Pozice</th><th>Kategorie</th><th>Akce</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- RECEIVING -->
+      <section id="view-receiving" class="view">
+        <h1>Příjem zboží</h1>
+        <div class="panel">
+          <div class="panel-header"><h2>Nový produkt</h2></div>
           <div class="form-grid">
-            <label>Code</label>     <input id="rcv-code" placeholder="Code (např. 1586947)" />
-            <label>Name</label>     <input id="rcv-name" placeholder="Product name" />
-            <label>Quantity</label> <input id="rcv-qty" type="number" min="0" value="1" />
-            <label>Location</label> <input id="rcv-loc" placeholder="A-01-01" />
+            <label>Kód</label> <input id="rcv-code" placeholder="např. 1586947" />
+            <label>Název</label> <input id="rcv-name" placeholder="Název produktu" />
+            <label>Popis</label> <input id="rcv-desc" placeholder="Popis (volitelné)" />
+            <label>Množství</label> <input id="rcv-qty" type="number" min="0" value="1" />
+            <label>Pozice</label> <select id="rcv-position"></select>
+            <label>Kategorie</label> <select id="rcv-category"></select>
             <div class="form-actions">
-              <button id="btn-receive" class="primary">Add</button>
-              <button id="btn-generate-code">Generate Code</button>
+              <button id="btn-receive" class="primary">Vytvořit</button>
+              <button id="btn-generate-code" class="btn">Generovat kód</button>
             </div>
           </div>
           <pre id="rcv-out" class="out"></pre>
@@ -104,89 +117,107 @@
 
       <!-- RESERVATION -->
       <section id="view-reservation" class="view">
-        <h1>Reservation</h1>
+        <h1>Rezervace</h1>
         <div class="panel">
+          <div class="panel-header"><h2>Vytvořit rezervaci</h2></div>
           <div class="form-grid">
-            <label>Item ID</label> <input id="res-id" placeholder="item id" />
-            <label>Quantity</label> <input id="res-amt" type="number" min="1" value="1" />
+            <label>Položka</label>
+            <select id="res-item-select">
+              <option value="">– vyber položku –</option>
+            </select>
+
+            <label>Množství</label>
+            <input id="res-qty" type="number" min="1" value="1" />
+
             <div class="form-actions">
-              <button id="btn-reserve" class="primary">Reserve</button>
-              <button id="btn-commit">Commit (issue)</button>
-              <button id="btn-release">Release</button>
+              <button id="btn-res-create" class="primary">Rezervovat</button>
             </div>
           </div>
-          <pre id="res-out" class="out"></pre>
+          <pre id="res-create-out" class="out"></pre>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h2>Seznam rezervací</h2></div>
+          <div class="row">
+            <input id="res-filter-item" placeholder="filter: item_id (volitelné)" />
+            <input id="res-filter-user" placeholder="filter: user_id (volitelné)" />
+            <select id="res-filter-status">
+              <option value="">(vše)</option>
+              <option value="reserved">reserved</option>
+              <option value="committed">committed</option>
+              <option value="cancelled">cancelled</option>
+            </select>
+            <button id="btn-res-list" class="btn">Načíst</button>
+          </div>
+          <table class="grid" id="res-table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Položka</th><th>Uživatel</th><th>Qty</th><th>Status</th><th>Vytvořeno</th><th>Akce</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
         </div>
       </section>
 
       <!-- TRANSFERS / ADJUST -->
       <section id="view-transfers" class="view">
-        <h1>Transfers / Adjust</h1>
+        <h1>Přesun / Korekce</h1>
         <div class="panel">
           <div class="form-grid">
-            <label>Item ID</label>        <input id="mv-id" placeholder="item id" />
-            <label>New Location</label>   <input id="mv-loc" placeholder="A-02-03" />
-            <label>Delta Quantity</label> <input id="mv-delta" type="number" placeholder="např. 5 nebo -3" />
+            <label>Položka</label>
+            <select id="mv-item-select">
+              <option value="">– vyber položku –</option>
+            </select>
+
+            <label>Nová pozice</label>
+            <select id="mv-position"></select>
+
+            <!-- Delta množství odstraněna podle požadavku -->
+
             <div class="form-actions">
-              <button id="btn-move" class="primary">Apply</button>
+              <button id="btn-move" class="primary">Provést</button>
             </div>
           </div>
           <pre id="mv-out" class="out"></pre>
         </div>
       </section>
 
-      <!-- REPORTS (placeholder) -->
-      <section id="view-reports" class="view">
-        <h1>Reports</h1>
-        <p>Sem můžeš doplnit exporty, sumáře atd.</p>
-      </section>
-
-      <!-- SHIPPING (placeholder) -->
-      <section id="view-shipping" class="view">
-        <h1>Shipping</h1>
-        <p>Use-case pro expedici (zatím placeholder).</p>
-      </section>
-
-      <!-- ADMIN: USERS CREATE (rychlé vložení) -->
-      <section id="view-admin-users" class="view">
-        <h1>Users (admin)</h1>
+      <!-- LOGS -->
+      <section id="view-logs" class="view">
+        <h1>Logy</h1>
         <div class="panel">
-          <div class="form-grid">
-            <label>Username</label>  <input id="usr-username" />
-            <label>Password</label>  <input id="usr-password" type="text" />
-            <label>Role</label>
-            <select id="usr-role">
-              <option value="admin">admin</option>
-              <option value="clerk">clerk</option>
-              <option value="supplier">supplier</option>
-              <option value="customer">customer</option>
-            </select>
-            <label>Full name</label> <input id="usr-fullname" />
-            <div class="form-actions">
-              <button id="btn-user-create" class="primary">Create user</button>
-            </div>
+          <div class="row">
+            <label>Limit</label> <input id="logs-limit" type="number" min="1" value="50" />
+            <button id="btn-logs-load" class="btn">Načíst</button>
           </div>
-          <pre id="usr-out" class="out"></pre>
+          <table class="grid" id="logs-table">
+            <thead>
+              <tr>
+                <th>Čas</th><th>Akce</th><th>Uživatel</th><th>Kód</th><th>Popis</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
         </div>
       </section>
-
-      <!-- LOGIN MODAL -->
-      <dialog id="login-modal">
-        <h2>Login</h2>
-        <div class="form-grid">
-          <label>Username</label> <input id="login-username" />
-          <label>Password</label> <input id="login-password" type="password" />
-        </div>
-        <div class="form-actions">
-          <button id="btn-login" class="primary">Přihlásit</button>
-          <button id="btn-login-close">Zavřít</button>
-        </div>
-        <pre id="login-out" class="out"></pre>
-      </dialog>
-
     </main>
   </div>
 
-  <script src="/js/app.js"></script>
+  <!-- LOGIN MODAL -->
+  <dialog id="login-modal">
+    <h2>Přihlášení</h2>
+    <div class="form-grid">
+      <label>Uživatel</label> <input id="login-username" />
+      <label>Heslo</label> <input id="login-password" type="password" />
+      <div class="form-actions">
+        <button id="btn-login" class="primary">Přihlásit</button>
+        <button id="btn-login-close" class="btn">Zavřít</button>
+      </div>
+    </div>
+    <pre id="login-out" class="out"></pre>
+  </dialog>
+
+  <script src="js/app.js"></script>
 </body>
 </html>
