@@ -1,8 +1,3 @@
-
-// src/services/UserService.js
-// Login (plaintext hesla dle tvého rozhodnutí), JWT, perms z UserFactory.
-// Volitelně adminCreate (pokud chceš zakládat uživatele přes API).
-
 import jwt from "jsonwebtoken";
 import UsersRepository from "../repositories/UsersRepository.js";
 import { UserFactory } from "../patterns/users/UserFactory.js";
@@ -44,18 +39,12 @@ class UserService {
       perms
     };
   }
-
-  /**
-   * Volitelné: založení uživatele (admin-only).
-   * POZOR: vyžaduje UsersRepository.create() v adapteru.
-   */
   async adminCreate({ id, username, password, role, fullName }) {
     if (!username || !password || !role) throw badRequest("username, password, role jsou povinné");
 
-    // Toto bude fungovat pouze pokud přidáš UsersRepository.create (viz poznámka níže).
     if (!UsersRepository.create) {
       const e = new Error("UsersRepository.create není implementováno (adapter to zatím nepodporuje)");
-      e.status = 501; // Not Implemented
+      e.status = 501;
       throw e;
     }
 

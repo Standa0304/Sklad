@@ -1,8 +1,3 @@
-
-// public/js/app.js
-// UI logika: login (JWT), přepínání view, načítání položek/pozic/kategorií,
-// příjem položky, rezervace + výpis a VÝDEJ/ZRUŠIT, přesun (bez delta množství), logy.
-
 const apiItems = "/api/items";
 const apiUsers = "/api/users";
 const apiPositions = "/api/positions";
@@ -12,16 +7,14 @@ const apiLogs = "/api/logs";
 
 let token = localStorage.getItem("token") ?? null;
 let perms = {};
-let _itemsCache = null; // cache pro mapování item_id -> "name (code)"
+let _itemsCache = null;
 
-// ---- Auth headers
 function authHeaders() {
   const h = { "Content-Type": "application/json" };
   if (token) h["Authorization"] = `Bearer ${token}`;
   return h;
 }
 
-// ---- Přepínání pohledů
 function switchView(view) {
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.getElementById(`view-${view}`).classList.add("active");
@@ -50,7 +43,6 @@ document.querySelectorAll(".sidebar .nav-link").forEach(btn => {
   btn.addEventListener("click", () => switchView(btn.dataset.view));
 });
 
-// ---- Aplikace práv
 function applyPerms(p) {
   perms = p ?? {};
   document.getElementById("nav-receiving").style.display = perms.createItem ? "" : "none";
@@ -59,7 +51,6 @@ function applyPerms(p) {
   document.getElementById("nav-logs").style.display = perms.deleteItem ? "" : "none"; // admin flag
 }
 
-// ---- Dashboard metrics
 function computeMetrics(items) {
   const totalProducts = items.length;
   const totalInventory = items.reduce((sum, it) => sum + Number(it.quantity ?? 0), 0);
@@ -67,7 +58,6 @@ function computeMetrics(items) {
   document.getElementById("metric-total-inventory").textContent = totalInventory.toLocaleString("cs-CZ");
 }
 
-// ---- Render tabulek
 function positionLabel(p) { return `${p.section}-${p.rack}-${p.shelf}`; }
 
 function renderItemsTable(targetId, items) {
@@ -98,7 +88,6 @@ function renderItemsTable(targetId, items) {
   tbody.querySelectorAll(".btn-remove").forEach(b => b.onclick = onRemove);
 }
 
-// ---- Načítání dat (items + dekorace pozice/kategorie)
 async function loadItems() {
   const res = await fetch(apiItems);
   if (!res.ok) { console.error("GET /api/items failed:", res.status, await res.text()); return; }
@@ -121,10 +110,9 @@ async function loadItems() {
   renderItemsTable("items-table-2", decorated);
   computeMetrics(items);
 
-  _itemsCache = items; // pro rezervace (bonus: name v tabulce)
+  _itemsCache = items;
 }
 
-// ---- Server search
 async function serverSearch() {
   const mode = document.getElementById("search-mode").value;
   const query = document.getElementById("search-server-query").value;
@@ -138,7 +126,6 @@ async function serverSearch() {
   computeMetrics(items);
 }
 
-// ---- Row actions (detail/edit/delete)
 async function onDetail(e) {
   const id = e.currentTarget.dataset.id;
   const res = await fetch(`${apiItems}/${id}`);
@@ -174,13 +161,11 @@ async function onRemove(e) {
   await loadItems();
 }
 
-// ---- Receiving (create item)
 document.getElementById("btn-generate-code").onclick = () => {
   const code = String(Math.floor(Math.random() * 9_000_000) + 1_000_000);
   document.getElementById("rcv-code").value = code;
 };
 async function fillReceivingSelectors() {
-  // Pozice – jen volné
   const pos = await fetch(`${apiPositions}?onlyFree=1`).then(r => r.ok ? r.json() : []);
   const selPos = document.getElementById("rcv-position");
   selPos.innerHTML = "";
@@ -193,7 +178,6 @@ async function fillReceivingSelectors() {
     selPos.appendChild(opt);
   });
 
-  // Kategorie
   const cats = await fetch(`${apiCategories}`).then(r => r.ok ? r.json() : []);
   const selCat = document.getElementById("rcv-category");
   selCat.innerHTML = "";
@@ -220,10 +204,9 @@ document.getElementById("btn-receive").onclick = async () => {
   if (!res.ok) { out.textContent = `HTTP ${res.status}: ${await res.text()}`; return; }
   out.textContent = JSON.stringify(await res.json(), null, 2);
   await loadItems();
-  await fillReceivingSelectors(); // obnov volné pozice
+  await fillReceivingSelectors();
 };
 
-// ---- Roletky položek (pro rezervace i přesun)
 async function loadItemsForSelect(selectId) {
   const el = document.getElementById(selectId);
   if (!el) return;
@@ -246,10 +229,9 @@ async function loadItemsForSelect(selectId) {
     el.appendChild(opt);
   });
 
-  _itemsCache = items; // aktualizace cache pro rezervace (bonus)
+  _itemsCache = items;
 }
 
-// ---- Reservation (list + výdej/zrušit)
 async function listReservations() {
   const item_id = document.getElementById("res-filter-item").value || undefined;
   const user_id = document.getElementById("res-filter-user").value || undefined;
@@ -264,7 +246,6 @@ async function listReservations() {
   if (!res.ok) { alert(`List reservations error: ${res.status}`); return; }
   const list = await res.json();
 
-  // BONUS: zobrazovat místo item_id -> "name (code)"
   if (!_itemsCache) _itemsCache = await fetch(apiItems).then(r => r.ok ? r.json() : []);
   const nameById = Object.fromEntries((_itemsCache ?? []).map(i => [i.id, `${i.name} (${i.code ?? "-"})`]));
 
@@ -326,7 +307,6 @@ async function onResCancel(e) {
   await listReservations();
 }
 
-// ---- Transfers / adjust (bez delta množství)
 async function fillMoveSelector() {
   const pos = await fetch(`${apiPositions}?onlyFree=1`).then(r => r.ok ? r.json() : []);
   const sel = document.getElementById("mv-position");
@@ -346,7 +326,7 @@ document.getElementById("btn-move").onclick = async () => {
   const out = document.getElementById("mv-out");
   if (!id) { out.textContent = "Vyber položku."; return; }
 
-  const payload = { newLocation }; // bez deltaQuantity
+  const payload = { newLocation };
   const res = await fetch(`${apiItems}/${id}/move-or-adjust`, {
     method: "POST", headers: authHeaders(), body: JSON.stringify(payload)
   });
@@ -356,7 +336,6 @@ document.getElementById("btn-move").onclick = async () => {
   await fillMoveSelector();
 };
 
-// ---- Logs
 async function loadLogs() {
   const limit = Number(document.getElementById("logs-limit").value ?? 50);
   const res = await fetch(`${apiLogs}?limit=${limit}`, { headers: authHeaders() });
@@ -375,7 +354,6 @@ async function loadLogs() {
 }
 document.getElementById("btn-logs-load").onclick = loadLogs;
 
-// ---- Global search
 document.getElementById("btn-global-search").onclick = async () => {
   const q = document.getElementById("global-search").value;
   if (!q || !q.trim()) return;
@@ -391,7 +369,6 @@ document.getElementById("btn-refresh").onclick = loadItems;
 document.getElementById("btn-search-server").onclick = serverSearch;
 document.getElementById("btn-reset-server").onclick = loadItems;
 
-// ---- Login modal
 const dlg = document.getElementById("login-modal");
 document.getElementById("btn-login-open").onclick = () => dlg.showModal();
 document.getElementById("btn-login-close").onclick = () => dlg.close();
@@ -403,7 +380,7 @@ document.getElementById("btn-login").onclick = async () => {
   });
   const out = document.getElementById("login-out");
   if (!res.ok) { out.textContent = `HTTP ${res.status}: ${await res.text()}`; return; }
-  const data = await res.json(); // { token, user, perms }
+  const data = await res.json();
   token = data.token;
   localStorage.setItem("token", token);
   document.getElementById("user-info").textContent = `${data.user.fullName} (${data.user.role})`;
@@ -412,7 +389,6 @@ document.getElementById("btn-login").onclick = async () => {
   dlg.close();
 };
 
-// ---- Logout
 document.getElementById("btn-logout").onclick = () => {
   token = null;
   localStorage.removeItem("token");
@@ -421,7 +397,6 @@ document.getElementById("btn-logout").onclick = () => {
   alert("Odhlášeno.");
 };
 
-// ---- Init
 switchView("dashboard");
 loadItems();
 fillReceivingSelectors();
@@ -429,7 +404,6 @@ fillMoveSelector();
 loadItemsForSelect("res-item-select");
 loadItemsForSelect("mv-item-select");
 
-// Načíst perms po refreshi
 (async function loadMe(){
   if (!token) return;
   const res = await fetch(`${apiUsers}/me`, { headers: authHeaders() });

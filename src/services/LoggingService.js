@@ -1,7 +1,3 @@
-
-// src/services/LoggingService.js
-// Čtení audit logů; zapisování děláš typicky přes LoggerSingleton v controllerech.
-
 import LogsRepository from "../repositories/LogsRepository.js";
 
 class LoggingService {

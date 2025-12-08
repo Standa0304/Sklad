@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 import { requireAuth, requirePerm } from "../middlewares/auth.js";
 import { list, create } from "../controllers/categories.controller.js";

@@ -1,15 +1,13 @@
-
-// src/index.js
 import app from "./app.js";
-import { db } from "./repositories/db/connection.js";  // ← pojmenovaný import
+import { db } from "./repositories/db/connection.js";
 
 const PORT = process.env.PORT || 3000;
 
 (async () => {
   try {
-    await db.init();                      // ← inicializace DB schématu
+    await db.init();
   } catch (e) {
-    console.error("DB init failed:", e);  // ← zaloguj, ale neshazuj start
+    console.error("DB init failed:", e);
   }
 
   app.listen(PORT, () => {

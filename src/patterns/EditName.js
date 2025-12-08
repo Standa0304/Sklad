@@ -1,5 +1,3 @@
-
-// src/patterns/EditName.js
 import { TemplateEditBase } from "./TemplateEditBase.js";
 
 export class EditName extends TemplateEditBase {

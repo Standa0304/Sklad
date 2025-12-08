@@ -1,14 +1,9 @@
-
-// src/services/CatalogService.js
-// Správa katalogu: Pozice (positions) a Kategorie (categories).
-
 import PositionsRepository from "../repositories/PositionsRepository.js";
 import CategoriesRepository from "../repositories/CategoriesRepository.js";
 
 function badRequest(msg) { const e = new Error(msg); e.status = 400; return e; }
 
 class CatalogService {
-  // POZICE
   async getPositions({ onlyFree = false } = {}) {
     return await PositionsRepository.getAll({ onlyFree });
   }
@@ -22,7 +17,6 @@ class CatalogService {
     return await PositionsRepository.setOccupied(id, !!occupied);
   }
 
-  // KATEGORIE
   async getCategories() {
     return await CategoriesRepository.getAll();
   }

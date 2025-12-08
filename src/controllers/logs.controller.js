@@ -1,4 +1,3 @@
-
 import loggingService from "../services/LoggingService.js";
 
 export async function list(req, res, next) {

@@ -1,5 +1,3 @@
-
-// src/repositories/ReservationsRepository.js
 import { adapter } from "./RepositoryAdapter.js";
 export default {
   create(data) { return adapter.reservations.create(data); },

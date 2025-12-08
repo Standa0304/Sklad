@@ -1,4 +1,3 @@
-
 import { UserBase } from "./UserBase.js";
 export class AdminUser extends UserBase {
   canSearch()       { return true; }

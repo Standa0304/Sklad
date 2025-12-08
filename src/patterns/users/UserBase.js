@@ -1,4 +1,3 @@
-
 export class UserBase {
   constructor({ id, username, fullName, role }) {
     this.id = id;
@@ -6,7 +5,6 @@ export class UserBase {
     this.fullName = fullName;
     this.role = role;
   }
-  // práva (default = vše zakázáno)
   canSearch()         { return false; }
   canReserve()        { return false; }
   canCommit()         { return false; }

@@ -1,5 +1,3 @@
-
-// src/patterns/EditQuantity.js
 import { TemplateEditBase } from "./TemplateEditBase.js";
 
 export class EditQuantity extends TemplateEditBase {

@@ -1,4 +1,3 @@
-
 import express from "express";
 import itemsRouter from "./routes/items.routes.js";
 import usersRouter from "./routes/users.routes.js";
@@ -18,7 +17,6 @@ app.use("/api/categories", categoriesRouter);
 app.use("/api/reservations", reservationsRouter);
 app.use("/api/logs", logsRouter);
 
-// error handler
 app.use((err, req, res, next) => {
   const status = err.status ?? 500;
   console.error(`[ERROR] ${req.method} ${req.originalUrl} -> ${status}:`, err.stack ?? err);

@@ -1,4 +1,3 @@
-
 import catalogService from "../services/CatalogService.js";
 
 export async function list(req, res, next) {

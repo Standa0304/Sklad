@@ -1,5 +1,3 @@
-
-// src/repositories/PositionsRepository.js
 import { adapter } from "./RepositoryAdapter.js";
 export default {
   getAll(opts) { return adapter.positions.getAll(opts); },

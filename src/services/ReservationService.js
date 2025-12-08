@@ -1,8 +1,3 @@
-
-// src/services/ReservationService.js
-// Plnohodnotné rezervace: create, list, getById, commit, cancel.
-// Udržuje konzistenci s items.quantity a items.reserved.
-
 import ReservationsRepository from "../repositories/ReservationsRepository.js";
 import ItemsRepository from "../repositories/ItemsRepository.js";
 
@@ -23,7 +18,6 @@ class ReservationService {
 
     const created = await ReservationsRepository.create({ item_id, user_id, quantity: qty });
 
-    // agregát reserved++
     await ItemsRepository.update(item_id, { reserved: Number(item.reserved ?? 0) + qty });
 
     return created;

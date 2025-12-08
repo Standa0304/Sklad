@@ -1,4 +1,3 @@
-
 import { AdminUser }    from "./AdminUser.js";
 import { ClerkUser }    from "./ClerkUser.js";
 import { SupplierUser } from "./SupplierUser.js";
@@ -12,6 +11,6 @@ export class UserFactory {
     if (r === "clerk")    return new ClerkUser(props);
     if (r === "supplier") return new SupplierUser(props);
     if (r === "customer") return new CustomerUser(props);
-    return new UserBase(props); // fallback = žádná práva
+    return new UserBase(props);
   }
 }
