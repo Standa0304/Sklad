@@ -1,7 +1,7 @@
 import app from "./app.js";
 import { db } from "./repositories/db/connection.js";
 
-const PORT = process.env.PORT || 3000;
+const PORT = 3000;
 
 (async () => {
   try {
